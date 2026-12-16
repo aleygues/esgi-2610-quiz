@@ -1,5 +1,5 @@
 import { mkdirSync } from "fs";
-import { dirname } from "path";
+import { dirname, join } from "path";
 import { DataSource } from "typeorm";
 
 // const database = process.env.DB_PATH || "./data/quiz.db";
@@ -14,5 +14,5 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME || "postgres",
   synchronize: true,
   logging: true,
-  entities: ["src/entities/**/*.{ts,js}"],
+  entities: [join(__dirname, "entities/**/*.{ts,js}")],
 });
