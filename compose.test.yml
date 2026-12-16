@@ -1,0 +1,37 @@
+services:
+  api:
+    build: ./api
+    environment:
+      - DB_HOST=postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/"]
+      interval: 5s
+      timeout: 30s
+      retries: 5
+  
+  bruno:
+    image: node:26-alpine
+    working_dir: /app/bruno
+    volumes:
+      - ./bruno:/app/bruno
+    entrypoint: sh
+    command: -c "npx @usebruno/cli run --global-env-var api=http://api:3000/api"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: supersecret
+    # ports:
+    #  - "5432:5432" # needed to use dbeaver or pgadmin, but not needed for the api to connect to the database
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+      
