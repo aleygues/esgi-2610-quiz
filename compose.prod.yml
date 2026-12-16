@@ -1,0 +1,25 @@
+services:
+  api:
+    image: ghcr.io/aleygues/esgi-2610-quiz-api:main
+    ports:
+      - "3001:3000"
+    environment:
+      - DB_HOST=postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+  
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: supersecret
+    # ports:
+    #  - "5432:5432" # needed to use dbeaver or pgadmin, but not needed for the api to connect to the database
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      
